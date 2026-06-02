@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}Prendre rendez-vous — MediRDV{% endblock %}
+{% block content %}
+
+<!-- ── Hero ── -->
+<div class="hero-banner rounded-3xl overflow-hidden mb-8 px-8 py-10 lg:px-12">
+  <div class="flex flex-wrap items-center justify-between gap-6">
+    <div>
+      <p class="text-white/40 text-[10px] font-bold uppercase tracking-[0.2em] mb-3">Prise de rendez-vous</p>
+      <h1 class="text-3xl lg:text-4xl font-black text-white mb-2">Dr. {{ doctor.get_full_name }}</h1>
+      {% if doctor.doctor_profile %}
+      <p class="text-white/50 text-sm font-medium">{{ doctor.doctor_profile.get_specialty_display }}{% if doctor.doctor_profile.address %} · {{ doctor.doctor_profile.address }}{% endif %}</p>
+      {% endif %}
+    </div>
+    <a href="{% url 'doctor_list' %}" class="flex items-center gap-2 px-5 py-3 bg-white text-gray-900 font-bold text-sm rounded-2xl hover:bg-gray-100 transition shadow-lg flex-shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      Retour
+    </a>
+  </div>
+</div>
+
+<div class="max-w-2xl mx-auto">
+
+  <!-- Doctor quick stats -->
+  {% if doctor.doctor_profile %}
+  <div class="grid grid-cols-3 gap-3 mb-7">
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-col items-center text-center">
+      <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center mb-2">
+        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      </div>
+      <p class="text-xs font-bold text-gray-900 leading-snug">{{ doctor.doctor_profile.get_specialty_display }}</p>
+      <p class="text-[10px] text-gray-400 mt-0.5">Spécialité</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-col items-center text-center">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center mb-2">
+        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <p class="text-2xl font-black text-gray-900 leading-none">{{ doctor.doctor_profile.consultation_duration }}</p>
+      <p class="text-[10px] text-gray-400 mt-0.5">min / séance</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-col items-center text-center">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center mb-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+      </div>
+      <p class="text-xs font-bold text-emerald-700 leading-snug">Disponible</p>
+      <p class="text-[10px] text-gray-400 mt-0.5">En ligne</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Step indicators -->
+  <div class="flex items-center gap-3 mb-6">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-full {% if selected_date %}bg-emerald-500{% else %}bg-blue-600{% endif %} text-white text-xs font-black flex items-center justify-center shadow-sm">
+        {% if selected_date %}<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>{% else %}1{% endif %}
+      </div>
+      <span class="text-sm font-semibold {% if selected_date %}text-emerald-600{% else %}text-gray-900{% endif %}">Choisir une date</span>
+    </div>
+    <div class="flex-1 h-0.5 bg-slate-200 rounded-full">
+      <div class="h-full {% if selected_date %}bg-emerald-400{% else %}bg-slate-200{% endif %} rounded-full transition-all"></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-full {% if selected_date %}bg-blue-600{% else %}bg-slate-200{% endif %} text-white text-xs font-black flex items-center justify-center shadow-sm">
+        <span class="{% if not selected_date %}text-slate-400{% endif %}">2</span>
+      </div>
+      <span class="text-sm font-semibold {% if selected_date %}text-gray-900{% else %}text-gray-400{% endif %}">Choisir un créneau</span>
+    </div>
+  </div>
+
+  <!-- Step 1: Pick date -->
+  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden mb-5">
+    <div class="flex items-center gap-3 px-6 py-5 bg-gradient-to-br from-blue-950 to-blue-700">
+      <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      </div>
+      <h3 class="font-bold text-white">Sélectionner une date</h3>
+    </div>
+    <div class="p-6">
+    <form method="get" class="flex flex-wrap gap-3">
+      <div class="flex-1 min-w-[160px]">
+        <label class="label" for="id_date_picker">Date de consultation</label>
+        <input type="date" id="id_date_picker" name="date"
+               value="{{ selected_date|date:'Y-m-d' }}"
+               min="{% now 'Y-m-d' %}"
+               class="field" required>
+      </div>
+      <div class="flex items-end">
+        <button type="submit" class="btn btn-primary">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          Voir les créneaux
+        </button>
+      </div>
+    </form>
+    </div><!-- /p-6 -->
+  </div>
+
+  <!-- Step 2: Pick slot + reason -->
+  {% if selected_date %}
+  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-5 bg-gradient-to-br from-indigo-950 to-indigo-700">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3 class="font-bold text-white">Créneaux disponibles</h3>
+      </div>
+      <span class="text-xs font-semibold text-white/70 bg-white/10 px-3 py-1.5 rounded-full">
+        {{ selected_date|date:"l d F Y" }}
+      </span>
+    </div>
+    <div class="p-6">
+
+    {% if slots %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 mb-6" id="slots-grid">
+        {% for slot in slots %}
+        <label class="cursor-pointer">
+          <input type="radio" name="start_time" value="{{ slot|time:'H:i' }}"
+                 class="sr-only slot-radio" required>
+          <div class="slot-btn py-3 px-2 text-center text-sm font-bold rounded-2xl border-2 border-slate-200 text-gray-600 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 transition duration-150">
+            {{ slot|time:"H:i" }}
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mb-6">
+        <label class="label" for="id_reason">
+          Motif de consultation
+          <span class="font-normal text-gray-400 ml-1">(optionnel)</span>
+        </label>
+        <textarea id="id_reason" name="reason" rows="3" class="field"
+                  placeholder="Décrivez brièvement le motif de votre consultation…"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full justify-center py-3.5 text-base rounded-2xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Confirmer le rendez-vous
+      </button>
+      <p class="text-center text-xs text-gray-400 mt-3">Vous recevrez une confirmation après la réservation</p>
+    </form>
+
+    {% else %}
+    <div class="flex flex-col items-center justify-center py-14 text-center">
+      <div class="w-16 h-16 rounded-3xl bg-slate-100 flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <p class="text-sm font-bold text-gray-700">Aucun créneau disponible</p>
+      <p class="text-xs text-gray-400 mt-1 mb-5">Ce médecin n'a pas de disponibilité ce jour.</p>
+      <a href="?date=" class="btn btn-outline btn-sm">Choisir une autre date</a>
+    </div>
+    {% endif %}
+    </div><!-- /p-6 -->
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+  document.querySelectorAll('.slot-radio').forEach(radio => {
+    radio.addEventListener('change', function () {
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        b.classList.remove('slot-btn-selected');
+        b.classList.add('border-slate-200', 'text-gray-600');
+        b.classList.remove('border-blue-400', 'text-blue-700', 'bg-blue-50');
+      });
+      const btn = this.nextElementSibling;
+      btn.classList.remove('border-slate-200', 'text-gray-600', 'border-blue-400', 'text-blue-700', 'bg-blue-50');
+      btn.classList.add('slot-btn-selected');
+    });
+  });
+</script>
+{% endblock %}

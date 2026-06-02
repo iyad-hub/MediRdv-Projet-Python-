@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Modifier le rendez-vous — MediRDV{% endblock %}
+{% block content %}
+
+<div class="max-w-lg mx-auto">
+
+  <!-- Hero -->
+  <div class="hero-banner rounded-3xl overflow-hidden mb-6 px-8 py-9 lg:px-10">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-white/40 text-[10px] font-bold uppercase tracking-[0.2em] mb-1">Rendez-vous</p>
+        <h1 class="text-2xl font-black text-white">Modifier le rendez-vous</h1>
+        <p class="text-white/50 text-sm mt-0.5">Statut et notes médicales</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+
+    <!-- Summary -->
+    <div class="px-6 py-5 border-b border-slate-50">
+      <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Détails du rendez-vous</p>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </div>
+            <span class="text-sm text-gray-500">Patient</span>
+          </div>
+          <span class="text-sm font-bold text-gray-900">{{ appointment.patient.get_full_name }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-amber-50 flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-sm text-gray-500">Date & heure</span>
+          </div>
+          <span class="text-sm font-bold text-gray-900">{{ appointment.date|date:"d/m/Y" }} à {{ appointment.start_time|time:"H:i" }}</span>
+        </div>
+        {% if appointment.reason %}
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-2.5 flex-shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-slate-50 flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+            </div>
+            <span class="text-sm text-gray-500">Motif</span>
+          </div>
+          <span class="text-sm text-gray-700 font-medium text-right">{{ appointment.reason }}</span>
+        </div>
+        {% endif %}
+        <div class="flex items-center justify-between pt-1 border-t border-slate-50">
+          <span class="text-sm text-gray-500">Statut actuel</span>
+          <span class="badge badge-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="p-6">
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+        <div>
+          <label class="label" for="id_status">Nouveau statut</label>
+          {{ form.status }}
+        </div>
+        <div>
+          <label class="label" for="id_notes">
+            Notes médicales
+            <span class="font-normal text-gray-400">(privé)</span>
+          </label>
+          {{ form.notes }}
+        </div>
+        <div class="flex gap-3 pt-1">
+          <button type="submit" class="btn btn-primary flex-1 justify-center py-3.5 rounded-2xl">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            Enregistrer
+          </button>
+          <a href="{% url 'doctor_appointments' %}" class="btn btn-outline flex-1 justify-center py-3.5 rounded-2xl">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Retour
+          </a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MediRDV{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+          colors: {
+            brand: {
+              50:'#eff8ff', 100:'#dbeffe', 200:'#bfe3fc', 300:'#93d0fb',
+              400:'#60b4f7', 500:'#3b95f2', 600:'#1a73e8', 700:'#1558c0',
+              800:'#164899', 900:'#173d7d', 950:'#122651',
+            },
+          },
+          boxShadow: {
+            card:    '0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)',
+            'card-md':'0 4px 16px rgba(0,0,0,.08)',
+            'card-lg':'0 12px 36px rgba(0,0,0,.10)',
+          },
+          keyframes: {
+            fadeUp:   { from:{opacity:'0',transform:'translateY(20px)'}, to:{opacity:'1',transform:'translateY(0)'} },
+            fadeIn:   { from:{opacity:'0'}, to:{opacity:'1'} },
+            slideIn:  { from:{transform:'translateX(-16px)',opacity:'0'}, to:{transform:'translateX(0)',opacity:'1'} },
+            pulseRing:{ '0%,100%':{transform:'scale(1)',opacity:'.6'}, '50%':{transform:'scale(1.4)',opacity:'0'} },
+          },
+          animation: {
+            'fade-up':   'fadeUp .5s ease both',
+            'fade-in':   'fadeIn .4s ease both',
+            'slide-in':  'slideIn .4s ease both',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family:'Inter',system-ui,sans-serif; background:linear-gradient(160deg,#eff6ff 0%,#f8fafc 55%,#f5f3ff 100%); }
+    *    { -webkit-font-smoothing:antialiased; }
+
+    /* ── inputs ── */
+    .field { display:block; width:100%; padding:.625rem 1rem; font-size:.875rem; color:#111827; background:#fff; border:1.5px solid #e5e7eb; border-radius:.75rem; transition:border-color .15s,box-shadow .15s; outline:none; }
+    .field:focus { border-color:#1a73e8; box-shadow:0 0 0 3px rgba(26,115,232,.12); }
+    .field::placeholder { color:#9ca3af; }
+    select.field { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .75rem center; background-size:1.2rem; -webkit-appearance:none; appearance:none; padding-right:2.5rem; }
+    textarea.field { resize:vertical; }
+
+    /* ── buttons ── */
+    .btn         { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; font-weight:700; font-size:.875rem; border-radius:.875rem; transition:all .2s; outline:none; letter-spacing:.01em; }
+    .btn:focus-visible { box-shadow:0 0 0 3px rgba(26,115,232,.25); }
+    .btn-primary { padding:.675rem 1.375rem; background:linear-gradient(135deg,#1a73e8 0%,#1558c0 100%); color:#fff; box-shadow:0 2px 8px rgba(26,115,232,.45),0 1px 2px rgba(0,0,0,.10); }
+    .btn-primary:hover { background:linear-gradient(135deg,#1d6fe0 0%,#0f4ab3 100%); transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,115,232,.50),0 2px 6px rgba(0,0,0,.12); }
+    .btn-primary:active { transform:translateY(0); box-shadow:0 1px 4px rgba(26,115,232,.35); }
+    .btn-outline { padding:.675rem 1.375rem; background:#fff; color:#374151; border:1.5px solid #d1d5db; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+    .btn-outline:hover { background:#f8fafc; border-color:#6b7280; color:#111827; transform:translateY(-1px); box-shadow:0 3px 10px rgba(0,0,0,.09); }
+    .btn-outline:active { transform:translateY(0); }
+    .btn-danger  { padding:.675rem 1.375rem; background:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%); color:#fff; box-shadow:0 2px 8px rgba(220,38,38,.40); }
+    .btn-danger:hover { background:linear-gradient(135deg,#c91c1c 0%,#991b1b 100%); transform:translateY(-1px); box-shadow:0 6px 18px rgba(220,38,38,.45); }
+    .btn-ghost   { padding:.5rem .75rem; color:#6b7280; border-radius:.75rem; font-weight:500; }
+    .btn-ghost:hover { background:#f3f4f6; color:#111827; }
+    .btn-sm      { padding:.4rem 1rem; font-size:.78rem; border-radius:.75rem; letter-spacing:.005em; }
+
+    /* ── cards ── */
+    .card       { background:#fff; border-radius:1.25rem; border:1px solid #f1f5f9; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:1.5rem; }
+    .card-hover { transition:box-shadow .25s,transform .25s; }
+    .card-hover:hover { box-shadow:0 8px 24px rgba(0,0,0,.10); transform:translateY(-3px); }
+
+    /* ── badges ── */
+    .badge           { display:inline-flex; align-items:center; gap:.25rem; padding:.2rem .65rem; border-radius:99px; font-size:.72rem; font-weight:700; letter-spacing:.01em; }
+    .badge-confirmed { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    .badge-cancelled { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    .badge-pending   { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+    .badge-completed { background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; }
+
+    /* ── stat card ── */
+    .stat-card { background:#fff; border-radius:1.25rem; border:1px solid #f1f5f9; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem; transition:box-shadow .2s,transform .2s; }
+    .stat-card:hover { box-shadow:0 6px 20px rgba(0,0,0,.09); transform:translateY(-2px); }
+    .stat-icon { width:2.75rem; height:2.75rem; border-radius:.875rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+    /* ── sidebar nav ── */
+    .nav-link { display:flex; align-items:center; gap:.625rem; padding:.55rem .875rem; font-size:.875rem; font-weight:500; border-radius:.75rem; color:#6b7280; transition:all .15s; }
+    .nav-link:hover { color:#1a73e8; background:#eff8ff; }
+    .nav-link.active { color:#1a73e8; background:#eff8ff; font-weight:600; }
+
+    /* ── accent colors ── */
+    .accent-blue    { background:#eff8ff; color:#1a73e8; }
+    .accent-emerald { background:#ecfdf5; color:#059669; }
+    .accent-amber   { background:#fffbeb; color:#d97706; }
+    .accent-violet  { background:#f5f3ff; color:#7c3aed; }
+    .accent-rose    { background:#fff1f2; color:#e11d48; }
+    .accent-sky     { background:#f0f9ff; color:#0284c7; }
+
+    /* ── misc ── */
+    .divider { border-top:1px solid #f1f5f9; margin:1rem 0; }
+    .section-title { font-size:1.0625rem; font-weight:700; color:#111827; }
+    .label { display:block; font-size:.875rem; font-weight:500; color:#374151; margin-bottom:.375rem; }
+
+    /* ── page transition ── */
+    .page-enter { animation:fadeUp .4s ease both; }
+
+    /* ── message toast ── */
+    .toast-enter          { animation:fadeUp .35s ease both; }
+    .toast-enter:nth-child(1) { animation-delay:.00s; }
+    .toast-enter:nth-child(2) { animation-delay:.08s; }
+    .toast-enter:nth-child(3) { animation-delay:.16s; }
+    .toast-enter:nth-child(4) { animation-delay:.24s; }
+
+    /* ── sidebar gradient logo ── */
+    .sidebar-logo-bg { background:linear-gradient(135deg,#1a73e8,#0d47a1); }
+
+    /* ── table row ── */
+    .appt-row { transition:background .15s; }
+    .appt-row:hover { background:#f8fafc; }
+
+    /* ── slot button ── */
+    .slot-btn { cursor:pointer; transition:all .15s; -webkit-user-select:none; user-select:none; }
+    .slot-btn-selected { background:#1a73e8 !important; border-color:#1a73e8 !important; color:#fff !important; }
+
+    /* ── gradient text ── */
+    .grad-text { background:linear-gradient(135deg,#1a73e8,#6366f1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    /* ── hero banners ── */
+    .hero-banner { background:linear-gradient(160deg,#060d1f 0%,#0b1a38 50%,#0f2458 100%); }
+    .hero-banner h1 { letter-spacing:-0.02em; }
+    .hero-banner-amber { background:linear-gradient(160deg,#1c0a00 0%,#431407 50%,#7c2d12 100%); }
+
+    /* ── card section header ── */
+    .ch { background:#0f172a; padding:1.125rem 1.5rem; display:flex; align-items:center; gap:.75rem; }
+    .ch h2,.ch h3 { color:#fff; font-weight:700; font-size:.9375rem; letter-spacing:-.01em; }
+    .ch-icon { width:2rem; height:2rem; border-radius:.5rem; background:rgba(255,255,255,.10); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+    /* ── scrollbar ── */
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:#f8fafc; }
+    ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:99px; }
+    ::-webkit-scrollbar-thumb:hover { background:#94a3b8; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+
+{% if user.is_authenticated %}
+<!-- ══════════════════ AUTHENTICATED LAYOUT ══════════════════ -->
+<div class="flex min-h-screen">
+
+  <!-- ── Sidebar ── -->
+  <aside id="sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-slate-100 fixed inset-y-0 left-0 z-40 transition-transform duration-300">
+
+    <!-- Logo -->
+    <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-5 h-16 border-b border-slate-100 flex-shrink-0 hover:opacity-90 transition">
+      <div class="w-8 h-8 rounded-xl sidebar-logo-bg flex items-center justify-center shadow-sm flex-shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+      </div>
+      <span class="text-base font-extrabold text-gray-900 tracking-tight">Medi<span class="text-brand-600">RDV</span></span>
+    </a>
+
+    <!-- Nav -->
+    <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+      {% if user.is_staff %}
+      <p class="px-3 pt-1 pb-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Administration</p>
+      <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Tableau de bord
+      </a>
+      <a href="{% url 'admin_users' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        Utilisateurs
+      </a>
+      <a href="{% url 'admin_appointments' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_appointments' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Rendez-vous
+      </a>
+      {% elif user.is_doctor %}
+      <p class="px-3 pt-1 pb-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Médecin</p>
+      <a href="{% url 'doctor_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Tableau de bord
+      </a>
+      <a href="{% url 'doctor_appointments' %}" class="nav-link {% if request.resolver_match.url_name == 'doctor_appointments' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Rendez-vous
+      </a>
+      <a href="{% url 'manage_availability' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_availability' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Disponibilités
+      </a>
+      <a href="{% url 'doctor_list' %}" class="nav-link {% if request.resolver_match.url_name == 'doctor_list' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        Annuaire médical
+      </a>
+      {% else %}
+      <p class="px-3 pt-1 pb-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Patient</p>
+      <a href="{% url 'patient_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'patient_dashboard' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Tableau de bord
+      </a>
+      <a href="{% url 'doctor_list' %}" class="nav-link {% if request.resolver_match.url_name == 'doctor_list' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        Trouver un médecin
+      </a>
+      {% endif %}
+
+      <div class="divider"></div>
+      <p class="px-3 pb-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Compte</p>
+      <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        Mon profil
+      </a>
+    </nav>
+
+    <!-- User block -->
+    <div class="p-3 border-t border-slate-100 flex-shrink-0">
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+        <div class="w-9 h-9 rounded-xl sidebar-logo-bg flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+          {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-gray-900 truncate">{{ user.get_full_name|default:user.username }}</p>
+          <p class="text-xs text-gray-400 truncate">{{ user.get_role_display }}</p>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" title="Déconnexion" aria-label="Se déconnecter"
+                  class="w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="flex-1 lg:ml-64 flex flex-col min-h-screen">
+
+    <!-- Topbar -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-30 h-16 flex items-center px-4 sm:px-6 gap-4">
+
+      <!-- Mobile menu toggle -->
+      <button id="menu-toggle"
+              type="button"
+              aria-label="Ouvrir le menu"
+              class="lg:hidden btn-ghost p-2 rounded-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Mobile logo -->
+      <a href="{% url 'dashboard' %}" class="lg:hidden flex items-center gap-2">
+        <span class="font-extrabold text-gray-900 text-sm">Medi<span class="text-brand-600">RDV</span></span>
+      </a>
+
+      <div class="flex-1"></div>
+
+      <!-- Quick CTA -->
+      {% if not user.is_doctor and not user.is_staff %}
+      <a href="{% url 'doctor_list' %}" class="btn btn-primary btn-sm hidden sm:inline-flex">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        Nouveau RDV
+      </a>
+      {% endif %}
+
+      <!-- Avatar -->
+      <a href="{% url 'profile' %}" class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-slate-50 transition ml-1">
+        <div class="w-8 h-8 rounded-xl sidebar-logo-bg flex items-center justify-center text-white text-xs font-bold">
+          {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+        </div>
+        <span class="hidden sm:block text-sm font-semibold text-gray-700">{{ user.first_name|default:user.username }}</span>
+      </a>
+    </header>
+
+    <!-- Page -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8 page-enter">
+
+      <!-- Toasts -->
+      {% if messages %}
+      <div class="space-y-2 mb-6" id="toast-container">
+        {% for msg in messages %}
+        <div class="toast-enter flex items-start gap-3 px-4 py-3.5 rounded-2xl border text-sm font-medium shadow-sm
+          {% if 'success' in msg.tags %}bg-emerald-50 border-emerald-200 text-emerald-800
+          {% elif 'error' in msg.tags %}bg-red-50 border-red-200 text-red-800
+          {% elif 'warning' in msg.tags %}bg-amber-50 border-amber-200 text-amber-800
+          {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}"
+          <!-- Icon -->
+          <svg class="w-4 h-4 mt-0.5 flex-shrink-0
+            {% if 'success' in msg.tags %}text-emerald-500
+            {% elif 'error' in msg.tags %}text-red-500
+            {% elif 'warning' in msg.tags %}text-amber-500
+            {% else %}text-blue-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {% if 'success' in msg.tags %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            {% elif 'error' in msg.tags %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>{% endif %}
+          </svg>
+          <span class="flex-1">{{ msg }}</span>
+          <button type="button" onclick="this.closest('[class*=toast-enter],[class*=bg-emerald],[class*=bg-red],[class*=bg-amber],[class*=bg-blue]').remove()"
+                  aria-label="Fermer"
+                  class="opacity-50 hover:opacity-100 text-xl leading-none ml-2 flex-shrink-0">&times;</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 px-6 border-t border-slate-100 bg-white/60">
+      <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-gray-400">
+        <span>© 2026 MediRDV · Tous droits réservés</span>
+        <a href="{% url 'home' %}" class="hover:text-brand-600 transition">Retour à l'accueil</a>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden opacity-0 transition-opacity duration-300"></div>
+
+<!-- Mobile sidebar -->
+<div id="mobile-sidebar" class="fixed inset-y-0 left-0 w-72 bg-white z-40 shadow-card-lg transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col">
+  <div class="flex items-center justify-between px-5 h-16 border-b border-slate-100">
+    <span class="font-extrabold text-gray-900">Medi<span class="text-brand-600">RDV</span></span>
+    <button type="button" id="close-menu" aria-label="Fermer le menu" class="btn-ghost p-2 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+    {% if user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Tableau de bord
+    </a>
+    <a href="{% url 'admin_users' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Utilisateurs
+    </a>
+    <a href="{% url 'admin_appointments' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Rendez-vous
+    </a>
+    {% elif user.is_doctor %}
+    <a href="{% url 'doctor_dashboard' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Tableau de bord
+    </a>
+    <a href="{% url 'doctor_appointments' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Rendez-vous
+    </a>
+    <a href="{% url 'manage_availability' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Disponibilités
+    </a>
+    <a href="{% url 'doctor_list' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      Annuaire médical
+    </a>
+    {% else %}
+    <a href="{% url 'patient_dashboard' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Tableau de bord
+    </a>
+    <a href="{% url 'doctor_list' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      Trouver un médecin
+    </a>
+    {% endif %}
+    <div class="divider"></div>
+    <a href="{% url 'profile' %}" class="nav-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      Mon profil
+    </a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="nav-link text-red-500 hover:bg-red-50 w-full">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Déconnexion
+      </button>
+    </form>
+  </nav>
+</div>
+
+{% else %}
+<!-- ══ Unauthenticated: auth pages have own layout ══ -->
+{% if messages %}
+<div class="fixed top-4 right-4 z-50 space-y-2 w-80">
+  {% for msg in messages %}
+  <div class="toast-enter flex items-center gap-3 p-4 rounded-2xl shadow-card-lg border bg-white text-sm font-medium
+    {% if 'success' in msg.tags %}border-emerald-200 text-emerald-800
+    {% elif 'error' in msg.tags %}border-red-200 text-red-800
+    {% else %}border-blue-200 text-blue-800{% endif %}">
+    <span class="flex-1">{{ msg }}</span>
+    <button type="button" onclick="this.parentElement.remove()" aria-label="Fermer" class="opacity-40 hover:opacity-100 text-lg leading-none">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script>
+  // Mobile sidebar
+  const toggle = document.getElementById('menu-toggle');
+  const closeBtn = document.getElementById('close-menu');
+  const overlay = document.getElementById('sidebar-overlay');
+  const mob = document.getElementById('mobile-sidebar');
+
+  function openSidebar() {
+    mob?.classList.remove('-translate-x-full');
+    overlay?.classList.remove('hidden','opacity-0');
+    setTimeout(() => overlay?.classList.add('opacity-100'), 10);
+  }
+  function closeSidebar() {
+    mob?.classList.add('-translate-x-full');
+    overlay?.classList.remove('opacity-100');
+    setTimeout(() => overlay?.classList.add('hidden'), 300);
+  }
+
+  toggle?.addEventListener('click', openSidebar);
+  closeBtn?.addEventListener('click', closeSidebar);
+  overlay?.addEventListener('click', closeSidebar);
+
+  // Auto-dismiss toasts
+  document.querySelectorAll('[class*="toast-enter"]').forEach((t, i) => {
+    setTimeout(() => {
+      t.style.transition = 'opacity .5s, transform .5s';
+      t.style.opacity = '0';
+      t.style.transform = 'translateY(-8px)';
+      setTimeout(() => t.remove(), 500);
+    }, 5000 + i * 500);
+  });
+</script>
+{% if user.is_authenticated %}
+<script>
+  window.addEventListener('pagehide', function(e) {
+    if (e.persisted) {
+      document.documentElement.style.visibility = 'hidden';
+    }
+  });
+  window.addEventListener('pageshow', function(e) {
+    if (e.persisted) {
+      window.location.reload();
+    }
+  });
+</script>
+{% endif %}
+</body>
+</html>

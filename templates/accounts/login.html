@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — MediRDV</title>
+  {% load static %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="min-h-screen flex antialiased login-bg">
+
+  <!-- ── Left panel ── -->
+  <div class="hidden lg:flex flex-col justify-between w-[44%] login-panel p-12 relative overflow-hidden">
+    <div class="lb1"></div>
+    <div class="lb2"></div>
+
+    <!-- Logo -->
+    <a href="{% url 'home' %}" class="relative z-10 flex items-center gap-3 w-fit">
+      <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur ring-1 ring-white/20 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+      </div>
+      <span class="text-xl font-extrabold text-white tracking-tight">Medi<span class="text-sky-300">RDV</span></span>
+    </a>
+
+    <!-- Main copy + card -->
+    <div class="relative z-10">
+      <h2 class="text-4xl font-black text-white leading-tight mb-3">
+        Votre santé,<br><span class="text-sky-300">simplifiée.</span>
+      </h2>
+      <p class="text-blue-200/80 text-sm leading-relaxed mb-8 max-w-xs">
+        Prenez rendez-vous avec les meilleurs médecins en quelques secondes. Simple, rapide, sécurisé.
+      </p>
+
+      <!-- Floating appointment preview -->
+      <div class="appt-float bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <p class="text-white/60 text-xs font-semibold uppercase tracking-wider">Prochain rendez-vous</p>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-semibold">Confirmé</span>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">AB</div>
+          <div>
+            <p class="text-white text-sm font-semibold">Dr. Amira Benali</p>
+            <p class="text-white/50 text-xs">Cardiologue</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-white/70 text-xs font-medium">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Mercredi 15 Jan
+          </span>
+          <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-white/70 text-xs font-medium">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            10:30
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="relative z-10 grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+      <div class="text-center">
+        <p class="text-2xl font-black text-white">2 500+</p>
+        <p class="text-white/50 text-xs mt-0.5">Patients</p>
+      </div>
+      <div class="text-center border-x border-white/10">
+        <p class="text-2xl font-black text-white">150+</p>
+        <p class="text-white/50 text-xs mt-0.5">Médecins</p>
+      </div>
+      <div class="text-center">
+        <p class="text-2xl font-black text-white">4.9★</p>
+        <p class="text-white/50 text-xs mt-0.5">Note</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right: form ── -->
+  <div class="flex-1 flex items-center justify-center p-6 sm:p-12">
+    <div class="w-full max-w-[420px]">
+
+      <!-- Mobile logo -->
+      <a href="{% url 'home' %}" class="lg:hidden flex items-center gap-2 mb-8 w-fit">
+        <div class="w-9 h-9 rounded-xl sidebar-logo-icon flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+        </div>
+        <span class="font-bold text-gray-900">Medi<span class="text-blue-600">RDV</span></span>
+      </a>
+
+      <!-- Heading -->
+      <div class="mb-8">
+        <h1 class="text-2xl font-extrabold text-gray-900">Bon retour</h1>
+        <p class="text-gray-400 text-sm mt-1.5">Connectez-vous à votre espace personnel</p>
+      </div>
+
+      {% if messages %}
+        {% for msg in messages %}
+        <div class="mb-5 flex items-start gap-3 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">
+          <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          {{ msg }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="id_username">Adresse email</label>
+          <div class="relative">
+            <span class="field-icon absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </span>
+            <input type="email" name="username" id="id_username"
+                   class="field input-icon-left"
+                   placeholder="votre@email.com" autocomplete="email" required autofocus>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-sm font-semibold text-gray-700" for="id_password">Mot de passe</label>
+          </div>
+          <div class="relative">
+            <span class="field-icon absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </span>
+            <input type="password" name="password" id="id_password"
+                   class="field input-both"
+                   placeholder="••••••••" required>
+            <button type="button"
+                    title="Afficher ou masquer le mot de passe"
+                    aria-label="Afficher ou masquer le mot de passe"
+                    onclick="togglePwd()"
+                    class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors focus:outline-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3.5 text-sm font-bold text-white rounded-xl transition btn-gradient focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 mt-1">
+          Se connecter →
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-6">
+        <div class="flex-1 h-px bg-gray-200"></div>
+        <span class="text-gray-400 text-xs">ou</span>
+        <div class="flex-1 h-px bg-gray-200"></div>
+      </div>
+
+      <a href="{% url 'register' %}"
+         class="flex items-center justify-center gap-2 w-full py-3 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-200 rounded-xl hover:border-blue-300 hover:text-blue-600 transition-all">
+        Créer un compte gratuit
+      </a>
+
+      <p class="mt-6 text-center text-xs text-gray-400">
+        En vous connectant, vous acceptez nos
+        <a href="#" class="text-blue-500 hover:underline">conditions d'utilisation</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function togglePwd() {
+      const p = document.getElementById('id_password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    // Fade-out icons when user starts typing
+    document.querySelectorAll('input.field').forEach(input => {
+      const wrapper = input.closest('.relative');
+      if (!wrapper) return;
+      const icon = wrapper.querySelector('.field-icon');
+      if (!icon) return;
+      input.addEventListener('input', () => {
+        if (input.value.length > 0) {
+          icon.classList.add('hidden-icon');
+        } else {
+          icon.classList.remove('hidden-icon');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

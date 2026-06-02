@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription — MediRDV</title>
+  {% load static %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .field {
+      display: block; width: 100%; padding: 0.65rem 1rem;
+      font-size: 0.875rem; color: #111827; background: #fff;
+      border: 1.5px solid #e5e7eb; border-radius: 0.75rem;
+      transition: all .15s; outline: none;
+    }
+    .field:focus { border-color: #2aa5f5; box-shadow: 0 0 0 3px rgba(42,165,245,.15); }
+    .field::placeholder { color: #9ca3af; }
+    select.field {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.25rem;
+      appearance: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex antialiased auth-body">
+
+  <!-- Left panel -->
+  <div class="hidden lg:flex flex-col justify-between w-[40%] auth-panel p-12 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)"/>
+      </svg>
+    </div>
+    <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full opacity-20 auth-blob-1"></div>
+    <div class="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-15 auth-blob-2"></div>
+
+    <div class="relative z-10">
+      <div class="flex items-center gap-3 mb-14">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+        </div>
+        <span class="text-xl font-bold text-white">MediRDV</span>
+      </div>
+      <h2 class="text-3xl font-bold text-white leading-tight mb-4">
+        Rejoignez la<br>communauté médicale.
+      </h2>
+      <p class="text-blue-200 text-sm leading-relaxed">
+        Créez votre compte en quelques secondes et accédez à une plateforme complète de gestion de rendez-vous.
+      </p>
+    </div>
+
+    <div class="relative z-10 space-y-3">
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-white/10 backdrop-blur">
+        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0 text-white text-sm font-bold">P</div>
+        <div>
+          <p class="text-white text-xs font-semibold">Patient</p>
+          <p class="text-blue-200 text-xs">Trouvez un médecin et prenez RDV</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-white/10 backdrop-blur">
+        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0 text-white text-sm font-bold">M</div>
+        <div>
+          <p class="text-white text-xs font-semibold">Médecin</p>
+          <p class="text-blue-200 text-xs">Gérez vos consultations facilement</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Register form -->
+  <div class="flex-1 flex items-center justify-center p-6 sm:p-10 overflow-y-auto">
+    <div class="w-full max-w-lg py-4">
+
+      <!-- Mobile logo -->
+      <div class="lg:hidden flex items-center gap-2 mb-8">
+        <div class="w-9 h-9 rounded-xl sidebar-logo-icon flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+        </div>
+        <span class="font-bold text-gray-900">Medi<span class="text-blue-600">RDV</span></span>
+      </div>
+
+      <div class="mb-7">
+        <h1 class="text-2xl font-bold text-gray-900">Créer un compte</h1>
+        <p class="text-gray-500 text-sm mt-1">Remplissez le formulaire ci-dessous pour commencer</p>
+      </div>
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+
+        <!-- Role selector -->
+        <div class="grid grid-cols-2 gap-3 mb-2">
+          <label class="cursor-pointer" for="role-patient">
+            <input type="radio" name="role" value="patient" id="role-patient" class="sr-only" checked>
+            <div id="card-patient" class="p-4 rounded-2xl border-2 role-card-active text-center transition-all duration-150">
+              <div class="flex justify-center mb-1.5"><svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+              <p class="text-sm font-semibold role-label">Patient</p>
+              <p class="text-xs text-gray-400 mt-0.5">Prendre des RDV</p>
+            </div>
+          </label>
+          <label class="cursor-pointer" for="role-doctor">
+            <input type="radio" name="role" value="doctor" id="role-doctor" class="sr-only">
+            <div id="card-doctor" class="p-4 rounded-2xl border-2 role-card-inactive text-center transition-all duration-150 hover:border-gray-300">
+              <div class="flex justify-center mb-1.5"><svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
+              <p class="text-sm font-semibold role-label">Médecin</p>
+              <p class="text-xs text-gray-400 mt-0.5">Gérer mes consultations</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_first_name">Prénom</label>
+            <input type="text" name="first_name" id="id_first_name" class="field" placeholder="Prénom" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_last_name">Nom</label>
+            <input type="text" name="last_name" id="id_last_name" class="field" placeholder="Nom" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_username">Nom d'utilisateur</label>
+          <input type="text" name="username" id="id_username" class="field" placeholder="nom_utilisateur" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_email">Email</label>
+          <input type="email" name="email" id="id_email" class="field" placeholder="votre@email.com" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_phone">Téléphone</label>
+          <input type="tel" name="phone" id="id_phone" class="field" placeholder="+212 6XX XXX XXX">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_password1">Mot de passe</label>
+            <input type="password" name="password1" id="id_password1" class="field" placeholder="••••••••" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5" for="id_password2">Confirmer</label>
+            <input type="password" name="password2" id="id_password2" class="field" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        {% if form.errors %}
+        <div class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 space-y-1">
+          {% for field in form %}{% for error in field.errors %}<p>{{ error }}</p>{% endfor %}{% endfor %}
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        <button type="submit"
+                class="w-full py-3 text-sm font-semibold text-white rounded-xl transition btn-gradient focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 mt-1">
+          Créer mon compte →
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-gray-500">
+        Déjà inscrit ?
+        <a href="{% url 'login' %}" class="font-semibold text-blue-600 hover:underline ml-1">Se connecter</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function selectRole(role) {
+      const p = document.getElementById('card-patient');
+      const d = document.getElementById('card-doctor');
+      if (role === 'patient') {
+        document.getElementById('role-patient').checked = true;
+        p.className = p.className.replace('role-card-inactive','role-card-active');
+        d.className = d.className.replace('role-card-active','role-card-inactive');
+      } else {
+        document.getElementById('role-doctor').checked = true;
+        d.className = d.className.replace('role-card-inactive','role-card-active');
+        p.className = p.className.replace('role-card-active','role-card-inactive');
+      }
+    }
+    document.getElementById('role-patient').addEventListener('change', () => selectRole('patient'));
+    document.getElementById('role-doctor').addEventListener('change', () => selectRole('doctor'));
+
+    const urlRole = new URLSearchParams(window.location.search).get('role');
+    if (urlRole === 'doctor') selectRole('doctor');
+  </script>
+</body>
+</html>
